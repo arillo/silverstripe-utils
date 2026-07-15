@@ -188,3 +188,29 @@ $PageInstance(SomeSiteTreeSubClassName).Link
 <%-- e.g. render a Form from a diffrent controller --%>
 $PageControllerInstance(SomeSiteTreeSubClassName).Form
 ```
+
+### Arillo\Utils\TemplateSanitiser
+
+Neutralises SilverStripe template syntax in author-/user-editable content **before** it is rendered, closing the template-injection RCE class (CVE-2026-54718) that occurs when a stored field is re-parsed as a template via `SSViewer::fromString()`.
+
+Use it as a drop-in replacement wherever author-editable content (e.g. an `HTMLText` / `TextareaField` email body) is rendered:
+
+```php
+use Arillo\Utils\TemplateSanitiser;
+
+// before — vulnerable if $body is author-editable:
+// $rendered = SSViewer::fromString($body)->process($record);
+
+// after:
+$rendered = TemplateSanitiser::fromString($body, $record);
+```
+
+It encodes the `<%` / `%>` tag delimiters (deny-by-default), so the parser can never open a block tag — this kills `<%t ... %>`, the legacy `<% _t( ... ) %>`, and any other `<% ... %>` construct. Plain `$Var` / `{$Var}` variable substitution is left intact.
+
+To sanitise a string without rendering it:
+
+```php
+$safe = TemplateSanitiser::sanitise($body);
+```
+
+> **Note:** this is defence-in-depth for the reachable code path. The underlying fix is upgrading `silverstripe/framework` to a version with the patched `SSTemplateParser`.
