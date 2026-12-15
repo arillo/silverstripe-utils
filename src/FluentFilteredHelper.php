@@ -36,7 +36,7 @@ class FluentFilteredHelper extends DataExtension
      */
     private static $auto_delete_locales = false;
 
-    protected $shouldAutoCreateLocales = false;
+    protected $wasNew = false;
 
     /**
      * Replace locales grid field with a CheckboxSetField and adds it into main tab.
@@ -88,9 +88,7 @@ class FluentFilteredHelper extends DataExtension
     public function onBeforeWrite()
     {
         parent::onBeforeWrite();
-        if(!isset($_POST['action_doSave'])){
-            $this->shouldAutoCreateLocales = true;
-        }
+        $this->wasNew = !$this->owner->isInDB();
     }
 
     public function updateCMSFields(FieldList $fields)
@@ -101,7 +99,7 @@ class FluentFilteredHelper extends DataExtension
     public function onAfterWrite()
     {
         parent::onAfterWrite();
-        if ($this->owner->config()->auto_create_locales == true && $this->shouldAutoCreateLocales) {
+        if ($this->owner->config()->auto_create_locales == true && $this->wasNew) {
             foreach (Locale::getCached() as $locale)
             {
                 $this->owner->FilteredLocales()->add($locale);

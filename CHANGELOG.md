@@ -2,6 +2,15 @@
 
 All notable changes to `arillo/silverstripe-utils` are documented here.
 
+## Unreleased
+
+### Fixed
+
+- `Arillo\Utils\FluentFilteredHelper` adds all locales to a record only when the record
+  is created, as the README describes. Since 0.1.0 it added them on every write that
+  wasn't the CMS form's Save button, such as publishing or reordering. That showed
+  records again in locales where an editor had unticked them.
+
 ## 0.2.0 - 2026-07-15
 
 ### Added
